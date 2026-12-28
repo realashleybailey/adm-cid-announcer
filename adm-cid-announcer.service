@@ -1,0 +1,16 @@
+[Unit]
+Description=SIA DC-09 / ADM-CID Receiver for Voice Announcements
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=ANNOUNCE_URL=http://172.16.0.153:8088/announce
+Environment=LISTEN_PORT=7777
+Environment=ZONES_FILE=/opt/adm-cid/zones.json
+ExecStart=/usr/bin/python3 /opt/adm-cid/adm_cid_server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
