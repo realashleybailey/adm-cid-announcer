@@ -13,7 +13,7 @@ LISTEN_HOST = os.environ.get("LISTEN_HOST", "0.0.0.0")
 LISTEN_PORT = int(os.environ.get("LISTEN_PORT", "7777"))
 ANNOUNCE_URL = os.environ.get("ANNOUNCE_URL", "http://172.16.0.153:8088/announce")
 ZONES_FILE = os.environ.get("ZONES_FILE", "/opt/adm-cid/zones.json")
-ARM_COOLDOWN_SEC = float(os.environ.get("ARM_COOLDOWN_SEC", "15"))
+ARM_COOLDOWN_SEC = float(os.environ.get("ARM_COOLDOWN_SEC", "20"))
 
 # SIA DC-09 frame regex after LF: <4-hex CRC><4-hex LEN>"<CMD>"<SEQ>R<rcvr>L<line>#<ACCT>[<DATA>]...
 FRAME_RE = re.compile(
@@ -74,9 +74,9 @@ def should_announce(dedup_key: str, cooldown: float) -> bool:
     now = time.monotonic()
     with COOLDOWN_LOCK:
         prev = LAST_ANNOUNCED.get(dedup_key, 0.0)
+        LAST_ANNOUNCED[dedup_key] = now
         if now - prev < cooldown:
             return False
-        LAST_ANNOUNCED[dedup_key] = now
         return True
 
 
